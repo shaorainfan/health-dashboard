@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>健康面板</title>
+<style>
+  :root {
+    --bg: #F8F9FB;
+    --card-bg: #FFFFFF;
+    --text: #1A1A1A;
+    --text-secondary: #6B7280;
+    --border: #E5E7EB;
+    --red: #DC2626; --red-bg: #FFF1F2; --red-border: #FCA5A5; --red-text: #7F1D1D;
+    --purple: #8B5CF6; --purple-bg: #F5F3FF; --purple-border: #C4B5FD; --purple-text: #3B0764;
+    --indigo: #7F77DD; --indigo-bg: #EEF2FF; --indigo-border: #C7D2FE; --indigo-text: #312E81;
+    --blue: #378ADD; --blue-bg: #EFF6FF; --blue-border: #93C5FD; --blue-text: #1E3A5F;
+    --green: #4D9B2F; --green-bg: #F0FDF4; --green-border: #86EFAC; --green-text: #14532D;
+    --amber: #EF9F27; --amber-bg: #FFF7ED; --amber-border: #FDBA74; --amber-text: #92400E;
+    --gray: #9CA3AF; --gray-bg: #F9FAFB; --gray-text: #6B7280;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(160deg, #F0F4FF 0%, #F8F6FC 30%, #FDF7F4 60%, #F3F8FC 100%);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 48px 48px 80px;
+  }
+
+  @media (max-width: 1240px) {
+    .container { max-width: 100%; padding: 40px 32px 60px; }
+  }
+  @media (max-width: 768px) {
+    .container { padding: 24px 16px 40px; }
+  }
+
+  /* ── Page Header ── */
+  .page-header {
+    text-align: center;
+    margin-bottom: 52px;
+  }
+  .page-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #111827;
+    letter-spacing: -0.3px;
+  }
+  .page-header .sub {
+    font-size: 14px;
+    color: #9CA3AF;
+    margin-top: 8px;
+  }
+  .page-header .date-badge {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 5px 18px;
+    border-radius: 20px;
+    background: #EEF2FF;
+    color: #6366F1;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* ── Section ── */
+  .section {
+    margin-bottom: 52px;
+  }
+  .section svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 14px;
+  }
+
+  /* ── Future Actions Module ── */
+  .future-actions { margin-bottom: 52px; }
+
+  .future-actions .section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .future-actions .section-title h3 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #111827;
+  }
+  .future-actions .section-title .badge {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 12px;
+    background: #EEF2FF;
+    color: #6366F1;
+  }
+
+  .action-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 900px) {
+    .action-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 600px) {
+    .action-grid { grid-template-columns: 1fr; }
+    .container { padding: 20px 12px 32px; }
+  }
+
+  .action-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    border: 1.2px solid var(--border);
+    padding: 14px 14px 14px 18px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+  .action-card:hover {
+    box-shadow: 0 4px 16px rgba(0,0,0,0.07);
+    transform: translateY(-2px);
+  }
+
+  /* Colored left bar */
+  .action-card::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    border-radius: 4px 0 0 4px;
+  }
+  .action-card.red::before    { background: linear-gradient(180deg, #DC2626, #B91C1C); }
+  .action-card.purple::before { background: linear-gradient(180deg, #8B5CF6, #7C3AED); }
+  .action-card.indigo::before { background: linear-gradient(180deg, #7F77DD, #6D63C7); }
+  .action-card.blue::before   { background: linear-gradient(180deg, #378ADD, #2563C9); }
+  .action-card.green::before  { background: linear-gradient(180deg, #4D9B2F, #3D841F); }
+  .action-card.amber::before  { background: linear-gradient(180deg, #EF9F27, #D4881E); }
+
+  .action-card .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .action-card .card-header .title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #111827;
+  }
+  .action-card .card-header .status {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .status.ready   { background: #DCFCE7; color: #166534; }
+  .status.pending { background: #FEF3C7; color: #92400E; }
+  .status.consult { background: #E5E7EB; color: #4B5563; }
+
+  .action-card .desc {
+    font-size: 12px;
+    color: #6B7280;
+    line-height: 1.5;
+  }
+  .action-card .benefit {
+    font-size: 11px;
+    color: #9CA3AF;
+    font-style: italic;
+  }
+  .action-card .benefit::before { content: "✓ 预期收益："; font-style: normal; color: #4D9B2F; font-weight: 500; }
+
+  /* Category header */
+  .category-header {
+    grid-column: 1 / -1;
+    margin-top: 14px;
+    padding: 6px 0 3px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .category-header .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .category-header .label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #374151;
+    letter-spacing: 0.2px;
+  }
+
+  /* ── Footer ── */
+  .page-footer {
+    text-align: center;
+    padding: 28px 0 8px;
+    font-size: 12px;
+    color: #D1D5DB;
+    border-top: 1px solid #F3F4F6;
+    margin-top: 28px;
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .action-card {
+    animation: fadeInUp 0.4s ease backwards;
+  }
+  .action-card:nth-child(1) { animation-delay: 0.00s; }
+  .action-card:nth-child(2) { animation-delay: 0.05s; }
+  .action-card:nth-child(3) { animation-delay: 0.10s; }
+  .action-card:nth-child(4) { animation-delay: 0.15s; }
+  .action-card:nth-child(5) { animation-delay: 0.20s; }
+  .action-card:nth-child(6) { animation-delay: 0.25s; }
+  .action-card:nth-child(7) { animation-delay: 0.30s; }
+  .action-card:nth-child(8) { animation-delay: 0.35s; }
+  .action-card:nth-child(9) { animation-delay: 0.40s; }
+  .action-card:nth-child(10) { animation-delay: 0.45s; }
+  .action-card:nth-child(11) { animation-delay: 0.50s; }
+  .action-card:nth-child(12) { animation-delay: 0.55s; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ═══════════ Page Header ═══════════ -->
+  <header class="page-header">
+    <h1>健康面板</h1>
+    <span class="date-badge">2026.06.07 · 更新</span>
+  </header>
+
+  <!-- ═══════════ Section 1: 健康仪表盘 ═══════════ -->
+  <div class="section">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 520" width="100%" height="auto" style="background:white;border-radius:14px;">
+      <defs>
+        <filter id="shadow" x="-4%" y="-4%" width="112%" height="120%">
+          <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000000" flood-opacity="0.08"/>
+        </filter>
+        <filter id="softShadow" x="-4%" y="-4%" width="112%" height="120%">
+          <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#000000" flood-opacity="0.06"/>
+        </filter>
+        <linearGradient id="redGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#DC2626"/>
+          <stop offset="100%" stop-color="#B91C1C"/>
+        </linearGradient>
+        <linearGradient id="purpleGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#8B5CF6"/>
+          <stop offset="100%" stop-color="#7C3AED"/>
+        </linearGradient>
+        <linearGradient id="indigoGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#7F77DD"/>
+          <stop offset="100%" stop-color="#6D63C7"/>
+        </linearGradient>
+        <linearGradient id="blueGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#378ADD"/>
+          <stop offset="100%" stop-color="#2563C9"/>
+        </linearGradient>
+        <linearGradient id="greenGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#4D9B2F"/>
+          <stop offset="100%" stop-color="#3D841F"/>
+        </linearGradient>
+        <linearGradient id="amberGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#EF9F27"/>
+          <stop offset="100%" stop-color="#D4881E"/>
+        </linearGradient>
+      </defs>
+
+      <text x="50" y="34" font-family="system-ui,-apple-system,sans-serif" font-size="20" font-weight="600" fill="#1a1a1a">健康仪表盘</text>
+      <text x="50" y="54" font-family="system-ui,-apple-system,sans-serif" font-size="13" fill="#888780">2026.06.07 · 按严重程度分层聚焦</text>
+
+      <!-- Recovery (full-width top card) -->
+      <g id="recovery" filter="url(#shadow)">
+        <rect x="50" y="64" width="820" height="106" rx="12" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1.5"/>
+        <rect x="68" y="78" width="46" height="21" rx="10.5" fill="url(#amberGrad)"/>
+        <text x="91" y="89" font-family="system-ui,-apple-system,sans-serif" font-size="12" font-weight="600" fill="white" text-anchor="middle" dominant-baseline="central">瓶颈</text>
+        <text x="122" y="89" font-family="system-ui,-apple-system,sans-serif" font-size="15" font-weight="600" fill="#92400E" dominant-baseline="central">恢复层 · 睡眠碎片化 + 昼夜节律紊乱</text>
+        <text x="850" y="89" font-family="system-ui,-apple-system,sans-serif" font-size="24" font-weight="700" fill="#D97706" text-anchor="end" dominant-baseline="central">2/10</text>
+        <rect x="122" y="104" width="88" height="6" rx="3" fill="#FED7AA"/>
+        <rect x="122" y="104" width="18" height="6" rx="3" fill="#F59E0B"/>
+        <text x="68" y="122" font-family="system-ui,-apple-system,sans-serif" font-size="13" fill="#92400E">有效睡眠不足5h · 早醒后难再入睡 · 「不想说话不想动」的能量根源</text>
+        <text x="68" y="140" font-family="system-ui,-apple-system,sans-serif" font-size="13" fill="#B45309">所有层的共同瓶颈 — 打通这一层，全系统连锁受益</text>
+        <text x="68" y="156" font-family="system-ui,-apple-system,sans-serif" font-size="12" fill="#D97706" font-style="italic">当前处于节律重置窗口期，晨起晨光锚定是关键杠杆</text>
+      </g>
+
+      <!-- Row 1: Structure / Mental / Cognitive -->
+      <g id="structure" filter="url(#shadow)">
+        <rect x="50" y="192" width="262" height="92" rx="12" fill="#FFF1F2" stroke="#FCA5A5" stroke-width="1.5"/>
+        <rect x="50" y="192" width="6" height="92" rx="3" fill="url(#redGrad)"/>
+        <circle cx="80" cy="212" r="13" fill="url(#redGrad)"/>
+        <text x="80" y="212" font-family="system-ui,-apple-system,sans-serif" font-size="12" font-weight="600" fill="white" text-anchor="middle" dominant-baseline="central">S1</text>
+        <text x="102" y="212" font-family="system-ui,-apple-system,sans-serif" font-size="15" font-weight="600" fill="#7F1D1D" dominant-baseline="central">结构层</text>
+        <text x="298" y="212" font-family="system-ui,-apple-system,sans-serif" font-size="22" font-weight="700" fill="#DC2626" text-anchor="end" dominant-baseline="central">2/10</text>
+        <rect x="102" y="230" width="72" height="5" rx="2.5" fill="#FECACA"/>
+        <rect x="102" y="230" width="14" height="5" rx="2.5" fill="#DC2626"/>
+        <text x="68" y="250" font-family="system-ui,-apple-system,sans-serif" font-size="13" fill="#7F1D1D">C5-C6 膨出 · 颈曲变直</text>
+        <text x="68" y="268" font-family="system-ui,-apple-system,sans-serif" font-size="13" fill="#991B1B">曾出现右手麻木 · 当前最高警惕</text>
+      </g>
+
+      <g id="mental" filter="url(#shadow)">
+        <rect x="329" y="192" width="262" height="92" rx="12" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.5"/>
+        <rect x="329" y="192" width="6" height="92" rx="3" fill="url(#purpleGrad)"/>
+        <circle cx="359" cy="212" r="13" fill="url(#purpleGrad)"/>
+        <text x="359" y="212" font-family="system-ui,-apple-system,sans-serif" font-size="12" font-weight="600" fill="white" text-anchor="middle" dominant-baseline="central">S2</text>
+        <text x="381" y="212" font-family="system-ui,-apple-system,sans-serif" font-size="15" font-weight="600" fill="#3B0764" dominant-baseline="central">心理层</text>
+        <text x="577" y="212" font-family="system-ui,-apple-system,sans-serif" font-size="22" font-weight="700" fill="#8B5CF6" text-anchor="end" dominant-baseline="central">3/10</text>
+        <rect x="381" y="230" width="72" height="5" rx="2.5" fill="#DDD6FE"/>
+        <rect x="381" y="230" width="22" height="5" rx="2.5" fill="#8B5CF6"/>
+        <text x="347" y="250" font-family="system-ui,-apple-system,sans-serif" font-size="13" fill="#3B0764">意志力耗竭 · 疼痛逃避</text>
+        <text x="347" y="268" font-family="system-ui,-apple-system,sans-serif" font-size="13" fill="#581C87">明知有益却不动 · 习得性回避</text>
+      </g>
+
+      <g id="cognitive" filter="url(#shadow)">
+        <rect x="608" y="192" width="262" height="92" rx="12" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1.5"/>
+        <rect x="608" y="192" width="6" height="92" rx="3" fill="url(#indigoGrad)"/>
+        <circle cx="638" cy="212" r="13" fill="url(#indigoGrad)"/>
+        <text x="638" y="212" font-family="system-ui,-apple-system,sans-serif" font-size="12" font-weight="600" fill="white" text-anchor="middle" dominant-baseline="central">S2</text>
+        <text x="660" y="212" font-family="system-ui,-apple-system,sans-serif" font-size="15" font-weight="600" fill="#312E81" dominant-baseline="central">认知层</text>
+        <text x="856" y="212" font-family="system-ui,-apple-system,sans-serif" font-size="22" font-weight="700" fill="#6366F1" text-anchor="end" dominant-baseline="central">3/10</text>
+        <rect x="660" y="230" width="72" height="5" rx="2.5" fill="#C7D2FE"/>
+        <rect x="660" y="230" width="22" height="5" rx="2.5" fill="#6366F1"/>
+        <text x="626" y="250" font-family="system-ui,-apple-system,sans-serif" font-size="13" fill="#312E81">前额叶疲劳 · 持续性脑雾</text>
+        <text x="626" y="268" font-family="system-ui,-apple-system,sans-serif" font-size="13" fill="#3730A3">语言输出费力 · 不想说话</text>
+      </g>
+
+      <!-- Row 2: Social / Diet / Exercise -->
+      <g id="social" filter="url(#shadow)">
+        <rect x="50" y="308" width="262" height="82" rx="12" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5"/>
+        <rect x="50" y="308" width="6" height="82" rx="3" fill="url(#blueGrad)"/>
+        <circle cx="80" cy="326" r="13" fill="url(#blueGrad)"/>
+        <text x="80" y="326" font-family="system-ui,-apple-system,sans-serif" font-size="12" font-weight="600" fill="white" text-anchor="middle" dominant-baseline="central">S3</text>
+        <text x="102" y="326" font-family="system-ui,-apple-system,sans-serif" font-size="15" font-weight="600" fill="#1E3A5F" dominant-baseline="central">社会层</text>
+        <text x="298" y="326" font-family="system-ui,-apple-system,sans-serif" font-size="22" font-weight="700" fill="#2563C9" text-anchor="end" dominant-baseline="central">5/10</text>
+        <rect x="102" y="342" width="72" height="5" rx="2.5" fill="#BFDBFE"/>
+        <rect x="102" y="342" width="36" height="5" rx="2.5" fill="#2563C9"/>
+        <text x="68" y="362" font-family="system-ui,-apple-system,sans-serif" font-size="13" fill="#1E3A5F">视频会议压力 · 双任务消耗</text>
+        <text x="68" y="378" font-family="system-ui,-apple-system,sans-serif" font-size="13" fill="#1E40AF">工作需求堆积 · 难以推掉</text>
+      </g>
+
+      <g id="diet" filter="url(#shadow)">
+        <rect x="329" y="308" width="262" height="82" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5"/>
+        <rect x="329" y="308" width="6" height="82" rx="3" fill="url(#greenGrad)"/>
+        <circle cx="359" cy="326" r="13" fill="url(#greenGrad)"/>
+        <text x="359" y="326" font-family="system-ui,-apple-system,sans-serif" font-size="12" font-weight="600" fill="white" text-anchor="middle" dominant-baseline="central">S3</text>
+        <text x="381" y="326" font-family="system-ui,-apple-system,sans-serif" font-size="15" font-weight="600" fill="#14532D" dominant-baseline="central">饮食层</text>
+        <text x="577" y="326" font-family="system-ui,-apple-system,sans-serif" font-size="22" font-weight="700" fill="#16A34A" text-anchor="end" dominant-baseline="central">4/10</text>
+        <rect x="381" y="342" width="72" height="5" rx="2.5" fill="#BBF7D0"/>
+        <rect x="381" y="342" width="29" height="5" rx="2.5" fill="#16A34A"/>
+        <text x="347" y="362" font-family="system-ui,-apple-system,sans-serif" font-size="13" fill="#14532D">晚餐过晚/过油腻</text>
+        <text x="347" y="378" font-family="system-ui,-apple-system,sans-serif" font-size="13" fill="#166534">间接恶化入睡 · 可优化项</text>
+      </g>
+
+      <g id="exercise" filter="url(#softShadow)">
+        <rect x="608" y="308" width="262" height="82" rx="12" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="1.5" stroke-dasharray="7,5"/>
+        <rect x="608" y="308" width="6" height="82" rx="3" fill="#9CA3AF"/>
+        <circle cx="638" cy="326" r="13" fill="#9CA3AF"/>
+        <text x="638" y="326" font-family="system-ui,-apple-system,sans-serif" font-size="12" font-weight="600" fill="white" text-anchor="middle" dominant-baseline="central">S4</text>
+        <text x="660" y="326" font-family="system-ui,-apple-system,sans-serif" font-size="15" font-weight="600" fill="#4B5563" dominant-baseline="central">运动层</text>
+        <text x="856" y="326" font-family="system-ui,-apple-system,sans-serif" font-size="22" font-weight="700" fill="#9CA3AF" text-anchor="end" dominant-baseline="central">--</text>
+        <rect x="660" y="342" width="72" height="5" rx="2.5" fill="#E5E7EB"/>
+        <text x="626" y="362" font-family="system-ui,-apple-system,sans-serif" font-size="13" fill="#6B7280">恢复改善后再启动运动</text>
+        <text x="626" y="378" font-family="system-ui,-apple-system,sans-serif" font-size="13" fill="#9CA3AF">当前耗竭期 · 暂以微动代替</text>
+      </g>
+
+      <!-- Action row -->
+      <g id="action1" filter="url(#shadow)">
+        <rect x="50" y="414" width="820" height="40" rx="12" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1.5"/>
+        <rect x="50" y="414" width="6" height="40" rx="3" fill="url(#amberGrad)"/>
+        <text x="75" y="434" font-family="system-ui,-apple-system,sans-serif" font-size="13.5" font-weight="600" fill="#92400E" dominant-baseline="central">动作 1：固定起床时间 · 每天同一时间起床 · 接触晨光2分钟 → 锚定生物钟节律</text>
+      </g>
+
+      <g id="action2" filter="url(#shadow)">
+        <rect x="50" y="464" width="820" height="40" rx="12" fill="#FFF1F2" stroke="#FCA5A5" stroke-width="1.5"/>
+        <rect x="50" y="464" width="6" height="40" rx="3" fill="url(#redGrad)"/>
+        <text x="75" y="484" font-family="system-ui,-apple-system,sans-serif" font-size="13.5" font-weight="600" fill="#7F1D1D" dominant-baseline="central">动作 2：每30分钟站起10秒 · 不改变姿势不触发疼痛</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- ═══════════ Section 2: 恶化关系链 ═══════════ -->
+  <div class="section">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 258" width="100%" height="auto" style="background:white;border-radius:14px;">
+      <defs>
+        <filter id="cShadow" x="-4%" y="-4%" width="112%" height="115%">
+          <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000000" flood-opacity="0.07"/>
+        </filter>
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
+          markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke"
+            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <linearGradient id="crG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#DC2626"/><stop offset="100%" stop-color="#B91C1C"/>
+        </linearGradient>
+        <linearGradient id="cpG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#7C3AED"/>
+        </linearGradient>
+        <linearGradient id="ciG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#7F77DD"/><stop offset="100%" stop-color="#6D63C7"/>
+        </linearGradient>
+        <linearGradient id="cbG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#378ADD"/><stop offset="100%" stop-color="#2563C9"/>
+        </linearGradient>
+        <linearGradient id="cgG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#4D9B2F"/><stop offset="100%" stop-color="#3D841F"/>
+        </linearGradient>
+        <linearGradient id="caG" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#EF9F27"/><stop offset="100%" stop-color="#D4881E"/>
+        </linearGradient>
+      </defs>
+
+      <text x="50" y="30" font-family="system-ui,-apple-system,sans-serif" font-size="20" font-weight="600" fill="#1a1a1a">恶化关系链</text>
+      <text x="50" y="48" font-family="system-ui,-apple-system,sans-serif" font-size="13" fill="#888780">生物-心理-社会模型 · 六层递进恶化路径</text>
+
+      <!-- S1 结构层: x=50, w=140 -->
+      <rect x="50" y="60" width="140" height="76" rx="12" fill="#FFF1F2" stroke="#FCA5A5" stroke-width="1.5" filter="url(#cShadow)"/>
+      <rect x="50" y="60" width="5" height="76" rx="2.5" fill="url(#crG)"/>
+      <circle cx="78" cy="79" r="12" fill="url(#crG)"/>
+      <text x="78" y="79" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="600" fill="white" text-anchor="middle" dominant-baseline="central">S1</text>
+      <text x="98" y="79" font-family="system-ui,-apple-system,sans-serif" font-size="14" font-weight="600" fill="#7F1D1D" dominant-baseline="central">结构层</text>
+      <text x="60" y="104" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#7F1D1D">C5-6 膨出</text>
+      <text x="60" y="122" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#991B1B">曲度变直</text>
+
+      <!-- S2 心理层: x=210, w=140 -->
+      <rect x="210" y="60" width="140" height="76" rx="12" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1.5" filter="url(#cShadow)"/>
+      <rect x="210" y="60" width="5" height="76" rx="2.5" fill="url(#cpG)"/>
+      <circle cx="238" cy="79" r="12" fill="url(#cpG)"/>
+      <text x="238" y="79" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="600" fill="white" text-anchor="middle" dominant-baseline="central">S2</text>
+      <text x="258" y="79" font-family="system-ui,-apple-system,sans-serif" font-size="14" font-weight="600" fill="#3B0764" dominant-baseline="central">心理层</text>
+      <text x="220" y="104" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#3B0764">焦虑耗竭</text>
+      <text x="220" y="122" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#581C87">低效循环</text>
+
+      <!-- S2 认知层: x=370, w=140 -->
+      <rect x="370" y="60" width="140" height="76" rx="12" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1.5" filter="url(#cShadow)"/>
+      <rect x="370" y="60" width="5" height="76" rx="2.5" fill="url(#ciG)"/>
+      <circle cx="398" cy="79" r="12" fill="url(#ciG)"/>
+      <text x="398" y="79" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="600" fill="white" text-anchor="middle" dominant-baseline="central">S2</text>
+      <text x="418" y="79" font-family="system-ui,-apple-system,sans-serif" font-size="14" font-weight="600" fill="#312E81" dominant-baseline="central">认知层</text>
+      <text x="380" y="104" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#312E81">脑雾</text>
+      <text x="380" y="122" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#3730A3">注意力分散</text>
+
+      <!-- S3 社会层: x=530, w=140 -->
+      <rect x="530" y="60" width="140" height="76" rx="12" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.5" filter="url(#cShadow)"/>
+      <rect x="530" y="60" width="5" height="76" rx="2.5" fill="url(#cbG)"/>
+      <circle cx="558" cy="79" r="12" fill="url(#cbG)"/>
+      <text x="558" y="79" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="600" fill="white" text-anchor="middle" dominant-baseline="central">S3</text>
+      <text x="578" y="79" font-family="system-ui,-apple-system,sans-serif" font-size="14" font-weight="600" fill="#1E3A5F" dominant-baseline="central">社会层</text>
+      <text x="540" y="104" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#1E3A5F">输出下降</text>
+      <text x="540" y="122" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#1E40AF">社交退缩</text>
+
+      <!-- S3 饮食层: x=690, w=140 -->
+      <rect x="690" y="60" width="140" height="76" rx="12" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5" filter="url(#cShadow)"/>
+      <rect x="690" y="60" width="5" height="76" rx="2.5" fill="url(#cgG)"/>
+      <circle cx="718" cy="79" r="12" fill="url(#cgG)"/>
+      <text x="718" y="79" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="600" fill="white" text-anchor="middle" dominant-baseline="central">S3</text>
+      <text x="738" y="79" font-family="system-ui,-apple-system,sans-serif" font-size="14" font-weight="600" fill="#14532D" dominant-baseline="central">饮食层</text>
+      <text x="700" y="104" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#14532D">补偿性进食</text>
+      <text x="700" y="122" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#166534">进食紊乱</text>
+
+      <!-- S4 恢复层: x=850, w=140 -->
+      <rect x="850" y="60" width="140" height="76" rx="12" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1.5" filter="url(#cShadow)"/>
+      <rect x="850" y="60" width="5" height="76" rx="2.5" fill="url(#caG)"/>
+      <circle cx="878" cy="79" r="12" fill="url(#caG)"/>
+      <text x="878" y="79" font-family="system-ui,-apple-system,sans-serif" font-size="11" font-weight="600" fill="white" text-anchor="middle" dominant-baseline="central">S4</text>
+      <text x="898" y="79" font-family="system-ui,-apple-system,sans-serif" font-size="14" font-weight="600" fill="#92400E" dominant-baseline="central">恢复层</text>
+      <text x="860" y="104" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#92400E">睡眠瓶颈</text>
+      <text x="860" y="122" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" fill="#B45309">核心瓶颈</text>
+
+      <!-- Chain arrows (20px gaps) -->
+      <line x1="190" y1="98" x2="210" y2="98" stroke="#B0AFAF" stroke-width="1.5" marker-end="url(#arrow)" stroke-dasharray="5,4"/>
+      <line x1="350" y1="98" x2="370" y2="98" stroke="#B0AFAF" stroke-width="1.5" marker-end="url(#arrow)" stroke-dasharray="5,4"/>
+      <line x1="510" y1="98" x2="530" y2="98" stroke="#B0AFAF" stroke-width="1.5" marker-end="url(#arrow)" stroke-dasharray="5,4"/>
+      <line x1="670" y1="98" x2="690" y2="98" stroke="#B0AFAF" stroke-width="1.5" marker-end="url(#arrow)" stroke-dasharray="5,4"/>
+      <line x1="830" y1="98" x2="850" y2="98" stroke="#B0AFAF" stroke-width="1.5" marker-end="url(#arrow)" stroke-dasharray="5,4"/>
+
+      <!-- Small downward arrow markers on source cards (outside containers) -->
+      <g id="source-arrows">
+        <polygon points="75,137 78,142 81,137" fill="#DC2626" opacity="0.7"/>
+        <polygon points="235,137 238,142 241,137" fill="#8B5CF6" opacity="0.7"/>
+        <polygon points="555,137 558,142 561,137" fill="#378ADD" opacity="0.7"/>
+        <polygon points="715,137 718,142 721,137" fill="#4D9B2F" opacity="0.7"/>
+      </g>
+
+      <!-- Cross-impact pills -->
+      <g id="cross-impacts">
+        <!-- Row 1 (y=152) -->
+        <rect x="50" y="152" width="140" height="24" rx="7" fill="#F5F3FF" stroke="#C4B5FD" stroke-width="1"/>
+        <circle cx="66" cy="164" r="4" fill="#DC2626"/>
+        <text x="76" y="164" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#3B0764" dominant-baseline="central">疼痛 → 焦虑</text>
+
+        <rect x="210" y="152" width="140" height="24" rx="7" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+        <circle cx="226" cy="164" r="4" fill="#8B5CF6"/>
+        <text x="236" y="164" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#312E81" dominant-baseline="central">焦虑 → 脑雾</text>
+
+        <rect x="530" y="152" width="140" height="24" rx="7" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1"/>
+        <circle cx="546" cy="164" r="4" fill="#378ADD"/>
+        <text x="556" y="164" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#14532D" dominant-baseline="central">压力 → 进食</text>
+
+        <rect x="690" y="152" width="140" height="24" rx="7" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1"/>
+        <circle cx="706" cy="164" r="4" fill="#4D9B2F"/>
+        <text x="716" y="164" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#92400E" dominant-baseline="central">血糖 → 情绪</text>
+
+        <!-- Row 2 (y=186) -->
+        <rect x="50" y="186" width="140" height="24" rx="7" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+        <circle cx="66" cy="198" r="4" fill="#DC2626"/>
+        <text x="76" y="198" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#312E81" dominant-baseline="central">疼痛 → 脑雾</text>
+
+        <rect x="210" y="186" width="140" height="24" rx="7" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1"/>
+        <circle cx="226" cy="198" r="4" fill="#8B5CF6"/>
+        <text x="236" y="198" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#1E3A5F" dominant-baseline="central">焦虑 → 耗竭</text>
+
+        <rect x="530" y="186" width="140" height="24" rx="7" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1"/>
+        <circle cx="546" cy="198" r="4" fill="#378ADD"/>
+        <text x="556" y="198" font-family="system-ui,-apple-system,sans-serif" font-size="11" fill="#92400E" dominant-baseline="central">压力 → 失眠</text>
+      </g>
+
+      <!-- Summary -->
+      <rect x="100" y="222" width="840" height="24" rx="12" fill="#FFF7ED" stroke="#FDBA74" stroke-width="1.5"/>
+      <text x="520" y="224" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" font-weight="500" fill="#92400E" text-anchor="middle" dominant-baseline="hanging">所有恶化链最终汇聚至恢复层 — 睡眠是核心杠杆</text>
+    </svg>
+  </div>
+
+  <!-- ═══════════ Section 3: 三种情景推演对比 ═══════════ -->
+  <div class="scenario-section">
+    <div class="scenario-header">
+      <h3>六种情景推演对比</h3>
+      <p class="scenario-sub">点击按钮切换情景 · 观察各层变化 · 找到最高杠杆干预点</p>
+    </div>
+
+    <div class="scenario-tabs">
+      <button class="tab-btn active" data-scenario="A" style="--tab-color:#DC2626;--tab-bg:#FFF1F2;--tab-border:#FCA5A5;">
+        <span class="tab-label">A</span> 持续现状
+      </button>
+      <button class="tab-btn" data-scenario="B" style="--tab-color:#16A34A;--tab-bg:#F0FDF4;--tab-border:#86EFAC;">
+        <span class="tab-label">B</span> 干预睡眠
+      </button>
+      <button class="tab-btn" data-scenario="C" style="--tab-color:#D97706;--tab-bg:#FFF7ED;--tab-border:#FDBA74;">
+        <span class="tab-label">C</span> 只调运动饮食
+      </button>
+      <button class="tab-btn" data-scenario="D" style="--tab-color:#0D9488;--tab-bg:#F0FDFA;--tab-border:#5EEAD4;">
+        <span class="tab-label">D</span> 综合干预
+      </button>
+      <button class="tab-btn" data-scenario="E" style="--tab-color:#A21CAF;--tab-bg:#FAF5FF;--tab-border:#D8B4FE;">
+        <span class="tab-label">E</span> 优先疼痛管理
+      </button>
+      <button class="tab-btn" data-scenario="F" style="--tab-color:#4B5563;--tab-bg:#F9FAFB;--tab-border:#D1D5DB;">
+        <span class="tab-label">F</span> 最低成本方案
+      </button>
+    </div>
+
+    <div class="scenario-label" id="scenario-label">情景 A：持续现状 — 所有层持续恶化</div>
+
+    <div class="scenario-grid" id="scenario-grid">
+      <!-- Cards injected by JS -->
+    </div>
+  </div>
+
+  <style>
+    .scenario-section {
+      margin-bottom: 52px;
+    }
+    .scenario-header {
+      margin-bottom: 24px;
+    }
+    .scenario-header h3 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #111827;
+      letter-spacing: -0.3px;
+      margin-bottom: 6px;
+    }
+    .scenario-sub {
+      font-size: 13.5px;
+      color: #6B7280;
+    }
+
+    .scenario-tabs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 12px 20px;
+      border-radius: 10px;
+      border: 1.5px solid var(--tab-border);
+      background: white;
+      color: #374151;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .tab-btn:hover {
+      background: var(--tab-bg);
+    }
+    .tab-btn.active {
+      background: var(--tab-bg);
+      border-color: var(--tab-color);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--tab-color) 12%, transparent);
+    }
+    .tab-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--tab-color);
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .scenario-label {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1F2937;
+      margin-bottom: 16px;
+      padding: 8px 0;
+    }
+
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 700px) {
+      .scenario-grid { grid-template-columns: 1fr; }
+      .scenario-tabs { flex-direction: column; }
+    }
+
+    .scenario-card {
+      background: white;
+      border-radius: 12px;
+      border: 1.5px solid var(--card-border, #E5E7EB);
+      padding: 16px 18px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .scenario-card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      transform: translateY(-1px);
+    }
+    .scenario-card::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      background: var(--card-accent, #9CA3AF);
+      border-radius: 4px 0 0 4px;
+    }
+    .scenario-card .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .scenario-card .layer-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #111827;
+    }
+    .scenario-card .score {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--card-accent, #6B7280);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .scenario-card .score .arrow {
+      font-size: 12px;
+    }
+    .scenario-card .score .change {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .scenario-card .desc {
+      font-size: 12.5px;
+      color: #6B7280;
+      line-height: 1.5;
+    }
+  </style>
+
+  <script>
+    (function() {
+      const scenarios = {
+        A: {
+          label: "情景 A：持续现状 — 所有层持续恶化",
+          cards: [
+            { layer: "结构层 S1", from: 3, to: 2, desc: "C5-C6 膨出持续受压，神经根风险上升", accent: "#DC2626", border: "#FCA5A5", bg: "#FFF1F2" },
+            { layer: "恢复层 S4", from: 2, to: 1, desc: "睡眠继续碎片化，节律紊乱加剧", accent: "#D97706", border: "#FDBA74", bg: "#FFF7ED" },
+            { layer: "心理层 S2", from: 4, to: 3, desc: "疼痛逃避固化为行为模式", accent: "#8B5CF6", border: "#C4B5FD", bg: "#F5F3FF" },
+            { layer: "认知层 S2", from: 4, to: 3, desc: "脑雾加重，说话更费力", accent: "#6366F1", border: "#C7D2FE", bg: "#EEF2FF" },
+            { layer: "社会/输出层 S3", from: 5, to: 4, desc: "工作效率下降，社交退缩", accent: "#2563C9", border: "#93C5FD", bg: "#EFF6FF" },
+            { layer: "饮食层 S3", from: 5, to: 4, desc: "晚餐时间更晚，炎症水平上升", accent: "#16A34A", border: "#86EFAC", bg: "#F0FDF4" },
+          ]
+        },
+        B: {
+          label: "情景 B：优先干预睡眠 — 杠杆点最大化",
+          cards: [
+            { layer: "恢复层 S4", from: 2, to: 5, desc: "深度睡眠恢复，晨起精力显著改善", accent: "#D97706", border: "#FDBA74", bg: "#FFF7ED" },
+            { layer: "认知层 S2", from: 4, to: 5, desc: "脑雾消退，前额叶功能恢复", accent: "#6366F1", border: "#C7D2FE", bg: "#EEF2FF" },
+            { layer: "心理层 S2", from: 4, to: 5, desc: "焦虑基线下调，意志力恢复", accent: "#8B5CF6", border: "#C4B5FD", bg: "#F5F3FF" },
+            { layer: "结构层 S1", from: 3, to: 3, desc: "疼痛感知降低，但结构问题仍需物理干预", accent: "#DC2626", border: "#FCA5A5", bg: "#FFF1F2" },
+            { layer: "社会/输出层 S3", from: 5, to: 6, desc: "工作效率回升，社交意愿恢复", accent: "#2563C9", border: "#93C5FD", bg: "#EFF6FF" },
+            { layer: "饮食层 S3", from: 5, to: 6, desc: "节律改善后晚餐时间自然提前", accent: "#16A34A", border: "#86EFAC", bg: "#F0FDF4" },
+          ]
+        },
+        C: {
+          label: "情景 C：只调运动饮食 — 局部优化",
+          cards: [
+            { layer: "饮食层 S3", from: 5, to: 7, desc: "晚餐提前、抗炎饮食，炎症标志物下降", accent: "#16A34A", border: "#86EFAC", bg: "#F0FDF4" },
+            { layer: "结构层 S1", from: 3, to: 4, desc: "微运动减轻静态负荷，肌耐力提升", accent: "#DC2626", border: "#FCA5A5", bg: "#FFF1F2" },
+            { layer: "社会/输出层 S3", from: 5, to: 5, desc: "精力略有提升，但节律不稳效果有限", accent: "#2563C9", border: "#93C5FD", bg: "#EFF6FF" },
+            { layer: "恢复层 S4", from: 2, to: 2, desc: "睡眠未干预，碎片化问题持续", accent: "#D97706", border: "#FDBA74", bg: "#FFF7ED" },
+            { layer: "心理层 S2", from: 4, to: 4, desc: "意志力消耗未解决，回避模式固化", accent: "#8B5CF6", border: "#C4B5FD", bg: "#F5F3FF" },
+            { layer: "认知层 S2", from: 4, to: 4, desc: "睡眠驱动的脑雾未改善", accent: "#6366F1", border: "#C7D2FE", bg: "#EEF2FF" },
+          ]
+        },
+        D: {
+          label: "情景 D：综合干预 — 睡眠+理疗+心理+营养 同步推进",
+          cards: [
+            { layer: "恢复层 S4", from: 2, to: 6, desc: "睡眠+营养+节律三管齐下，深度睡眠恢复", accent: "#D97706", border: "#FDBA74", bg: "#FFF7ED" },
+            { layer: "结构层 S1", from: 3, to: 5, desc: "物理治疗+姿势矫正，疼痛和活动度改善", accent: "#DC2626", border: "#FCA5A5", bg: "#FFF1F2" },
+            { layer: "心理层 S2", from: 4, to: 6, desc: "正念+CBT-i，焦虑水平和回避行为双降", accent: "#8B5CF6", border: "#C4B5FD", bg: "#F5F3FF" },
+            { layer: "认知层 S2", from: 4, to: 6, desc: "睡眠+Omega-3，脑雾基本消退", accent: "#6366F1", border: "#C7D2FE", bg: "#EEF2FF" },
+            { layer: "社会/输出层 S3", from: 5, to: 7, desc: "精力恢复+输出改善，社交意愿回升", accent: "#2563C9", border: "#93C5FD", bg: "#EFF6FF" },
+            { layer: "饮食层 S3", from: 5, to: 7, desc: "抗炎饮食+补充剂，系统性炎症下降", accent: "#16A34A", border: "#86EFAC", bg: "#F0FDF4" },
+          ]
+        },
+        E: {
+          label: "情景 E：优先疼痛管理 — 物理治疗+药物+正念",
+          cards: [
+            { layer: "结构层 S1", from: 3, to: 5, desc: "物理治疗+筋膜松解，疼痛评分显著下降", accent: "#DC2626", border: "#FCA5A5", bg: "#FFF1F2" },
+            { layer: "心理层 S2", from: 4, to: 5, desc: "疼痛缓解后焦虑自然下降，意志力恢复", accent: "#8B5CF6", border: "#C4B5FD", bg: "#F5F3FF" },
+            { layer: "恢复层 S4", from: 2, to: 3, desc: "疼痛降低后入睡变快，但节律未系统干预", accent: "#D97706", border: "#FDBA74", bg: "#FFF7ED" },
+            { layer: "认知层 S2", from: 4, to: 4, desc: "疼痛干扰减少，但睡眠未改善脑雾仍存", accent: "#6366F1", border: "#C7D2FE", bg: "#EEF2FF" },
+            { layer: "社会/输出层 S3", from: 5, to: 5, desc: "疼痛减少后输出略有回升", accent: "#2563C9", border: "#93C5FD", bg: "#EFF6FF" },
+            { layer: "饮食层 S3", from: 5, to: 5, desc: "疼痛管理未涉及饮食，维持原状", accent: "#16A34A", border: "#86EFAC", bg: "#F0FDF4" },
+          ]
+        },
+        F: {
+          label: "情景 F：最低成本方案 — 只做免费/低成本动作",
+          cards: [
+            { layer: "恢复层 S4", from: 2, to: 4, desc: "晨光+蓝光过滤+固定起床时间，零成本改善", accent: "#D97706", border: "#FDBA74", bg: "#FFF7ED" },
+            { layer: "结构层 S1", from: 3, to: 4, desc: "下颌微收+每30分钟站起，无需器材", accent: "#DC2626", border: "#FCA5A5", bg: "#FFF1F2" },
+            { layer: "心理层 S2", from: 4, to: 5, desc: "免费正念音频+疼痛脱敏练习", accent: "#8B5CF6", border: "#C4B5FD", bg: "#F5F3FF" },
+            { layer: "认知层 S2", from: 4, to: 4, desc: "睡眠略有改善，脑雾轻微缓解", accent: "#6366F1", border: "#C7D2FE", bg: "#EEF2FF" },
+            { layer: "饮食层 S3", from: 5, to: 6, desc: "晚餐提前+减少油腻食物，无需补剂", accent: "#16A34A", border: "#86EFAC", bg: "#F0FDF4" },
+            { layer: "社会/输出层 S3", from: 5, to: 5, desc: "精力轻微改善，输出基本维持", accent: "#2563C9", border: "#93C5FD", bg: "#EFF6FF" },
+          ]
+        }
+      };
+
+      function render(scenario) {
+        const data = scenarios[scenario];
+        document.getElementById('scenario-label').textContent = data.label;
+        const grid = document.getElementById('scenario-grid');
+        grid.innerHTML = data.cards.map(c => {
+          const isUp = c.to > c.from;
+          const isSame = c.to === c.from;
+          const changeCls = isUp ? 'up' : (isSame ? 'same' : 'down');
+          const changeText = isUp ? '↑ +' + (c.to - c.from) : (isSame ? '→ 持平' : '↓ ' + (c.to - c.from));
+          const changeBg = isUp ? '#DCFCE7' : (isSame ? '#F3F4F6' : '#FEE2E2');
+          const changeColor = isUp ? '#166534' : (isSame ? '#6B7280' : '#991B1B');
+          return `
+            <div class="scenario-card" style="--card-accent:${c.accent};--card-border:${c.border};background:${c.bg}">
+              <div class="card-top">
+                <span class="layer-name">${c.layer}</span>
+                <span class="score" style="color:${c.accent}">
+                  ${c.from}/10 → ${c.to}/10
+                  <span class="change" style="background:${changeBg};color:${changeColor}">${changeText}</span>
+                </span>
+              </div>
+              <p class="desc">${c.desc}</p>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          render(btn.dataset.scenario);
+        });
+      });
+
+      render('A');
+    })();
+  </script>
+
+  <!-- ═══════════ Section 4: 未来可选动作 ═══════════ -->
+  <div class="future-actions">
+    <div class="section-title">
+      <h3>未来可选的动作</h3>
+      <span class="badge">进阶干预路径</span>
+    </div>
+
+    <div class="action-grid">
+
+      <!-- ── 理疗与康复 ── -->
+      <div class="category-header">
+        <span class="dot" style="background:#DC2626;"></span>
+        <span class="label">理疗与康复</span>
+      </div>
+
+      <div class="action-card red">
+        <div class="card-header">
+          <span class="title">物理治疗评估</span>
+          <span class="status pending">需预约</span>
+        </div>
+        <p class="desc">由物理治疗师进行颈椎功能评估、关节活动度测量、肌力平衡分析，制定个体化康复方案。</p>
+        <p class="benefit">明确损伤范围，获得安全的运动处方，避免自我康复中的二次伤害</p>
+      </div>
+
+      <div class="action-card red">
+        <div class="card-header">
+          <span class="title">筋膜松解 / 干针</span>
+          <span class="status ready">可即刻尝试</span>
+        </div>
+        <p class="desc">针对上交叉综合征的紧张肌群（上斜方肌、胸锁乳突肌、枕下肌）进行触发点松解。</p>
+        <p class="benefit">缓解慢性肌紧张，改善颈部活动范围，间接降低对椎间盘的异常应力</p>
+      </div>
+
+      <div class="action-card red">
+        <div class="card-header">
+          <span class="title">整脊 / 正骨评估</span>
+          <span class="status consult">需咨询</span>
+        </div>
+        <p class="desc">由专业整脊医师评估颈胸段关节活动度和排列，判断是否需要手法矫正。需先完成影像学评估。</p>
+        <p class="benefit">恢复关节正常生物力学，但必须在排除禁忌症后进行</p>
+      </div>
+
+      <!-- ── 心理与神经系统 ── -->
+      <div class="category-header">
+        <span class="dot" style="background:#8B5CF6;"></span>
+        <span class="label">心理与神经系统</span>
+      </div>
+
+      <div class="action-card purple">
+        <div class="card-header">
+          <span class="title">正念疼痛管理 (MBSR)</span>
+          <span class="status ready">可即刻尝试</span>
+        </div>
+        <p class="desc">正念减压课程，学习用观察而非抵抗的态度面对疼痛，打破"疼痛→焦虑→肌肉紧张→更多疼痛"的恶性循环。</p>
+        <p class="benefit">降低疼痛感知强度 20-40%，减少对疼痛的情绪反应，打破习得性回避</p>
+      </div>
+
+      <div class="action-card purple">
+        <div class="card-header">
+          <span class="title">CBT-i 失眠认知行为治疗</span>
+          <span class="status pending">需预约</span>
+        </div>
+        <p class="desc">针对慢性失眠的标准化心理干预，包括睡眠限制、刺激控制、认知重构，是慢性失眠的一线非药物疗法。</p>
+        <p class="benefit">60-70% 的慢性失眠患者显著改善，效果持久且无药物依赖</p>
+      </div>
+
+      <div class="action-card purple">
+        <div class="card-header">
+          <span class="title">HRV 生物反馈训练</span>
+          <span class="status consult">需咨询</span>
+        </div>
+        <p class="desc">通过心率变异性监测训练自主神经平衡，提升副交感神经活性，改善压力应答和睡眠质量。</p>
+        <p class="benefit">量化自主神经状态，建立个性化的放松-激活平衡策略</p>
+      </div>
+
+      <!-- ── 营养与补充剂 ── -->
+      <div class="category-header">
+        <span class="dot" style="background:#4D9B2F;"></span>
+        <span class="label">营养与补充剂</span>
+      </div>
+
+      <div class="action-card green">
+        <div class="card-header">
+          <span class="title">甘氨酸镁补充</span>
+          <span class="status ready">可即刻尝试</span>
+        </div>
+        <p class="desc">甘氨酸镁（200-400mg/睡前）兼具镁的肌肉松弛作用与甘氨酸的神经抑制效应，对入睡困难和肌肉紧张双重有益。</p>
+        <p class="benefit">改善睡眠潜伏期，降低夜间觉醒次数，缓解肌肉紧张</p>
+      </div>
+
+      <div class="action-card green">
+        <div class="card-header">
+          <span class="title">Omega-3 / DHA 补充</span>
+          <span class="status ready">可即刻尝试</span>
+        </div>
+        <p class="desc">高剂量 EPA/DHA（1-2g/日）具有抗炎作用，可降低系统性炎症水平，间接减轻神经根周围炎症刺激。</p>
+        <p class="benefit">降低神经炎症标志物，辅助前额叶认知功能，改善脑雾</p>
+      </div>
+
+      <div class="action-card green">
+        <div class="card-header">
+          <span class="title">维生素 D + K2 补充</span>
+          <span class="status ready">可即刻尝试</span>
+        </div>
+        <p class="desc">维生素D（2000-4000 IU/日）支持骨骼健康和免疫功能，K2引导钙沉积至骨骼而非软组织。</p>
+        <p class="benefit">降低全身性炎症，支持椎间盘和骨骼长期健康</p>
+      </div>
+
+      <!-- ── 节律与环境优化 ── -->
+      <div class="category-header">
+        <span class="dot" style="background:#EF9F27;"></span>
+        <span class="label">节律与环境优化</span>
+      </div>
+
+      <div class="action-card amber">
+        <div class="card-header">
+          <span class="title">晨光暴露疗法</span>
+          <span class="status ready">可即刻尝试</span>
+        </div>
+        <p class="desc">起床后 30 分钟内接触自然光 10-30 分钟（阴天也有效），通过视网膜 ipRGC 通路同步视交叉上核。</p>
+        <p class="benefit">强力锚定昼夜节律相位，增强夜间褪黑素分泌节律</p>
+      </div>
+
+      <div class="action-card amber">
+        <div class="card-header">
+          <span class="title">夜间蓝光过滤</span>
+          <span class="status ready">可即刻尝试</span>
+        </div>
+        <p class="desc">日落后开启屏幕防蓝光模式，或佩戴琥珀色防蓝光眼镜，避免 480nm 短波光抑制褪黑素分泌。</p>
+        <p class="benefit">褪黑素分泌提前 30-90 分钟，入睡时间显著提前</p>
+      </div>
+
+      <!-- ── 微运动与姿势 ── -->
+      <div class="category-header">
+        <span class="dot" style="background:#378ADD;"></span>
+        <span class="label">微运动与姿势</span>
+      </div>
+
+      <div class="action-card blue">
+        <div class="card-header">
+          <span class="title">下颌微收练习 (Chin Tuck)</span>
+          <span class="status ready">可即刻尝试</span>
+        </div>
+        <p class="desc">坐姿下巴水平后移（像做双下巴），保持 5 秒 × 10 次 × 3 组/日，激活深层颈屈肌，对抗头前伸姿势。</p>
+        <p class="benefit">恢复颈椎生理曲度的基础动作，零风险，可随时进行</p>
+      </div>
+
+      <div class="action-card blue">
+        <div class="card-header">
+          <span class="title">游泳 / 水中行走</span>
+          <span class="status pending">条件满足后</span>
+        </div>
+        <p class="desc">恢复睡眠和基础能量后，从水中行走或仰泳开始。水的浮力减少 90% 脊柱负重，温水促进肌肉松弛。</p>
+        <p class="benefit">全身低冲击运动，同时训练核心肌群，打破久坐模式</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════ Footer ═══════════ -->
+  <footer class="page-footer">
+    健康面板 · 仅供个人参考，非医疗建议 · 2026.06.07
+  </footer>
+
+</div>
+
+</body>
+</html>
